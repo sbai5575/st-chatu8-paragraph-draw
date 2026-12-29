@@ -1,0 +1,12 @@
+{
+  "display_name": "智绘姬·段落生图 & NAI极简前端（自定义NAI端点版）",
+  "loading_order": 20,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "miaomu216",
+  "version": "1.5.0",
+  "homePage": "https://github.com/sbai5575/st-chatu8-paragraph-draw",
+  "auto_update": true
+}
