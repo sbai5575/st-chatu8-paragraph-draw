@@ -700,15 +700,20 @@ async function handleStProxyGenerate(input, init, cfg, rawFetch, signal) {
         payload = null;
     }
     if (!payload || typeof payload !== 'object') {
-        return null; // 不是可识别的酒馆 NAI 负载，交回原逻辑
+        // 已开启自定义端点：绝不回退到酒馆后端的官方 NAI，直接返回可读错误
+        return new Response(JSON.stringify({
+            error: '自定义 NAI 端点已启用，但酒馆端生图请求体无法解析（不是 JSON 对象）；为防止误走官方端点，本次请求已被拦截。请把智绘姬「客户端」改为浏览器直连，或检查插件版本。',
+        }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
 
     let body;
     try {
         body = convertStNovelAiPayloadToBody(payload);
     } catch (err) {
-        console.warn('[custom-nai] 酒馆端 NAI 负载无法转换，回退原始请求:', err);
-        return null;
+        console.warn('[custom-nai] 酒馆端 NAI 负载无法转换，已阻止回退官方:', err);
+        return new Response(JSON.stringify({
+            error: `自定义 NAI 端点已启用，但酒馆端生图负载转换失败（${err?.message || '未知错误'}）；为防止误走官方端点，本次请求已被拦截。`,
+        }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
     const resp = await requestWithNaiRetry(
         rawFetch,
@@ -794,7 +799,10 @@ export function installCustomNaiBridge({ getConfig, getChatu8OtherSite } = {}) {
             if (cls.kind === 'st-proxy') {
                 const proxied = await handleStProxyGenerate(input, init, cfg, rawFetch, init?.signal || (input instanceof Request ? input.signal : undefined));
                 if (proxied) return proxied;
-                return rawFetch(input, init);
+                // 兜底：接管态下任何失败都不回退到酒馆后端（防止插件的官方 NAI 配置被误用）
+                return new Response(JSON.stringify({
+                    error: '自定义 NAI 端点已启用，但酒馆端请求无法转为自定义端点直连；为防止误走官方端点，本次请求已被拦截。',
+                }), { status: 400, headers: { 'Content-Type': 'application/json' } });
             }
 
             const targetUrl = resolveNaiUrl(cfg.url, cls.path);
@@ -881,7 +889,7 @@ export function buildCustomNaiCardHtml(rawConfig, { context = 'lite' } = {}) {
             </label>
         </div>
         <div class="st-chatu8-cnai-desc">
-            开启后：智绘姬的 <b>段落生图 / 预览立绘 / 额度查询 / Vibe 编码</b> 等全部 NAI 请求都会自动改走下方端点，并携带下方密钥（优先于上方「连接密钥 / 站点」设置；无论智绘姬当前是「浏览器直连」还是「酒馆端」均生效）。端点可填反代根地址，或完整 <code>…/ai/generate-image</code> 地址。
+            <b>必须打开右上角开关才生效</b>：开启后，智绘姬的 <b>段落生图 / 预览立绘 / 额度查询 / Vibe 编码</b> 等全部 NAI 请求都会改走下方端点并携带下方密钥，<b>不再请求官方 <code>image.novelai.net</code></b>（优先于上方「连接密钥 / 站点」设置；无论智绘姬当前是「浏览器直连」还是「酒馆端」均生效；自定义端点失败时也只报错，不会自动回退官方）。关闭开关时仍按智绘姬原有设置走官方或第三方站点。端点可填反代根地址，或完整 <code>…/ai/generate-image</code> 地址。
         </div>
         <div class="st-chatu8-cnai-grid">
             <label class="st-chatu8-cnai-field st-chatu8-cnai-full">

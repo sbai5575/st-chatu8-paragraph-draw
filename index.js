@@ -31,21 +31,21 @@ import {
     rewriteLlmImageResponse,
     stripImageTagsFromMessage,
     stripMarkupForCompare,
-} from './core.js?v=1.5.0';
+} from './core.js?v=1.5.1';
 import {
     exportDesensitizedBundle,
     flushPendingImportedKeys,
     openChatu8LiteHub,
-} from './lite-hub.js?v=1.5.0';
+} from './lite-hub.js?v=1.5.1';
 import {
     bindCustomNaiCard,
     buildCustomNaiCardHtml,
     installCustomNaiBridge,
     normalizeCustomNaiConfig,
-} from './nai-direct.js?v=1.5.0';
+} from './nai-direct.js?v=1.5.1';
 
 const EXTENSION_NAME = 'st-chatu8-paragraph-draw';
-const PLUGIN_VERSION = '1.5.0';
+const PLUGIN_VERSION = '1.5.1';
 const CHATU8_EXT_NAME = 'st-chatu8';
 const EXTENSION_FOLDER = `scripts/extensions/third-party/${EXTENSION_NAME}`;
 const REPO_HOMEPAGE_URL = 'https://github.com/sbai5575/st-chatu8-paragraph-draw';

@@ -7,7 +7,7 @@ import {
     bindCustomNaiCard,
     buildCustomNaiCardHtml,
     normalizeCustomNaiConfig,
-} from './nai-direct.js?v=1.5.0';
+} from './nai-direct.js?v=1.5.1';
 
 const SHARE_BUNDLE_MAGIC = 'st-chatu8-nai-lite-share-v1';
 const PENDING_KEYS_STORAGE_KEY = 'st_chatu8_lite_pending_keys_v1';
@@ -2135,7 +2135,7 @@ export async function deleteChatu8ConfigImageById(imageId, targetChatu8Settings)
 export async function exportDesensitizedBundle({
     getChatu8Settings,
     getParaSettings,
-    pluginVersion = '1.5.0',
+    pluginVersion = '1.5.1',
     scrubCustomUrls = false,
     stripHeavyMedia = false,
     previewImageMode = 'compressed', // 'compressed' | 'original' | 'none'
@@ -3012,7 +3012,7 @@ export async function fetchLlmModelsSmart({
 export function openChatu8LiteHub({
     initialTab = 'quickstart',
     triggerFileImport = false,
-    pluginVersion = '1.5.0',
+    pluginVersion = '1.5.1',
     getChatu8Settings,
     getParaSettings,
     saveAllSettings,
